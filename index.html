@@ -89,6 +89,8 @@ footer{display:flex;justify-content:space-between;padding:8px 16px;background:#1
 #tvcam{position:absolute;top:14px;left:50%;transform:translateX(-50%);font:800 10px Arial;letter-spacing:.22em;color:#fff;background:#d6262fd0;padding:4px 9px;border-radius:2px;pointer-events:none}
 .ov-buttons{display:flex;gap:6px}.ov-buttons button{flex:1;padding:11px 6px;font-size:13px}#ov-car{font-size:12px;color:#c9d2d2;margin:6px 0 0;letter-spacing:.04em}#ov-car b{color:#fff}
 @media(pointer:coarse),(max-width:700px){#slipstream{bottom:96px}#delta{font-size:11px;margin-bottom:4px}.sectimes span{font-size:8px}#shiftlights i{width:9px}}
+@media(pointer:coarse) and (min-width:701px){#slipstream{bottom:128px}#driftbadge{bottom:156px}}
+@media(max-width:700px) and (orientation:portrait){#dash{top:142px;bottom:auto;left:auto;right:8px;transform:none;min-width:112px}}
 /* v0.7: 차량 선택 쇼룸 */
 #showroom{position:absolute;inset:0;z-index:7;pointer-events:none;display:grid;grid-template-columns:minmax(200px,270px) 1fr minmax(210px,280px);grid-template-rows:auto 1fr auto;gap:0 18px;padding:18px 22px 16px;background:radial-gradient(ellipse at 50% 55%,transparent 45%,#05060799 100%)}
 #showroom .sr-top{grid-column:1/4;display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -109,7 +111,7 @@ footer{display:flex;justify-content:space-between;padding:8px 16px;background:#1
 @media(max-height:500px) and (orientation:landscape){
 .hud-extra{display:none}#racehud{width:138px;padding:7px 8px}
 #dash{top:8px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);min-width:150px;padding:5px 9px}#speed{font-size:30px}#rpm-value{display:none}#dash .bar{margin-top:3px}
-#tvcam{top:92px}#driftbadge,#slipstream{bottom:auto;top:92px}#message{top:126px;font-size:13px}#start-lights{top:96px}
+#tvcam{top:92px}#driftbadge,#slipstream{bottom:auto;top:92px}#driftbadge{transform:translateX(calc(-100% - 5px))}#slipstream{transform:translateX(5px)}#message{top:126px;font-size:13px}#start-lights{top:96px}
 #overlay{box-sizing:border-box;top:50%;padding:12px 18px;max-height:96%;overflow:auto}#overlay h1{font-size:30px}#overlay p{margin:7px 0;font-size:13px}#ov-logo{margin:0 auto 6px}#ov-logo svg{max-height:34px}#cameraopts{margin:6px 0}
 body.board-on #racehud,body.board-on #mapbox,body.board-on #dash,body.board-on .touch{visibility:hidden!important}
 body.board-on #overlay,body.board-on.board-ready #overlay{left:auto;right:12px;top:50%;transform:translateY(-50%);width:calc(100% - 304px);max-width:460px}
@@ -213,7 +215,7 @@ SOFTWARE.</pre></section>
 <script>
 // 모든 주행 및 코스 조정값
 const CONFIG = Object.freeze({
-  version: '0.9.18', benchmark: "68.68 / 64.30 / 61.87", width: 15, kerb: 1.2, sampleCount: 48, sampleSpacing: 2.5, spatialCell: 32,
+  version: '0.9.19', benchmark: "68.68 / 64.30 / 61.87", width: 15, kerb: 1.2, sampleCount: 48, sampleSpacing: 2.5, spatialCell: 32,
   maxSpeed: 68, grassSpeed: 12, accel: 13, brake: 27, coast: 3.3,
   grip: 1.0, grassGrip: .65, steerRate: 1.7, reverseSpeed: 7,
   checkpointSpacing: 100, minCheckpointCount: 12, resetPenalty: 3, missedGatePenalty: 10, dt: 1/60, maxFrame: .10,
@@ -221,7 +223,7 @@ const CONFIG = Object.freeze({
   reverseAccelFactor: .55, grassDecel: 23, projectWindow: 12, wallHeadingBlend: .24, wallInset: .025, wallTolerance: .20, wallNoticeCooldown: .35, wrongWayAngleCos: -.35, steerRise: 5.2, steerReturn: 7.2, steerSpeedLoss: .57, steerReferenceSpeed:58, steerMaxFactor:1.18,
   motionGripLow: 12, motionGripHigh: 3.0, motionGrassFactor: .62,
   steerMinSpeed: 9, wrongWaySpeed: 3, bodyRollFactor: .045, maxCrossingStep: 6, vehicleRadius: 1.15, vehicleHalfLength: 2.23, vehicleHalfWidth: 1.02, wallMargin: .10,
-  runoff: 4.8, wallRestitution: .38, wallTangentialLoss: .82, wallMaxHitSpeed: 27,
+  runoff: 4.8, wallRestitution: .38, wallTangentialLoss: .82, wallMaxHitSpeed: 27, wallSlideImpact: 3, wallBounceImpact: 8, wallScrape: .6, wallSkin: .06, wallStick: 12, wallStickGap: .4, wallCloseRate: 6, wallMaxTurn: .05,
   wallHeight: .90, fenceHeight: 3.4, fencePostEvery: 2, fenceWire: .028, fenceColumns: 3, fenceRows: 2, tyreRadius: .46, tyreHeight: .29,
   tyreCurvature: .048, tyreEvery: 2, bankMax: .10, bankStrength: 2.4,
   terrainStep: 8, terrainMargin: 220, worldChunkSize: 96, worldCullDistance: 335, roadChunkLength: 80, terrainBlend: 38, terrainBaseHeight: 18, terrainSeed: 2401,
@@ -1120,28 +1122,37 @@ box(m,pc,side,f.offsetMax+.1,.28,roofY,.28,[.58,.61,.63],roofY/2,.1);
 }
 
 // 법선 충돌 반응을 공용으로 분리. 이후 차량 간 충돌에도 재사용.
+// 벽을 누르는 속도가 작으면(미끄러짐) 반발 없이 마찰만, 크면 기존 반발 계수. 사이는 부드럽게 연결.
 function reflectVelocity(vx,vz,nx,nz){
   const vn=vx*nx+vz*nz;
-  if(vn<=0)return {vx,vz};
-  const tx=vx-vn*nx,tz=vz-vn*nz;
-  return {vx:tx*CONFIG.wallTangentialLoss-vn*nx*CONFIG.wallRestitution,
-    vz:tz*CONFIG.wallTangentialLoss-vn*nz*CONFIG.wallRestitution};
+  if(vn<=0)return {vx,vz,bounce:0};
+  const tx=vx-vn*nx,tz=vz-vn*nz,vt=Math.hypot(tx,tz),C=CONFIG;
+  const bounce=ease((vn-C.wallSlideImpact)/(C.wallBounceImpact-C.wallSlideImpact)),keep=lerp(Math.max(0,1-C.wallScrape*vn/Math.max(vt,1e-6)),C.wallTangentialLoss,bounce),e=C.wallRestitution*bounce;
+  return {vx:tx*keep-vn*nx*e,vz:tz*keep-vn*nz*e,bounce};
 }
 function constrainCar(track,car,p,previousS){
   const r=angleDiff(car.heading,p.heading);
   const support=Math.max(CONFIG.vehicleRadius,Math.abs(Math.sin(r))*CONFIG.vehicleHalfLength+Math.abs(Math.cos(r))*CONFIG.vehicleHalfWidth+CONFIG.wallMargin);
   const limit=wallOffset(p)-support;
-  if(Math.abs(p.lateral)<=limit&&p.distance<=limit+CONFIG.wallTolerance)return {p,hit:false};
+  // 한 번 닿은 뒤에는 잠시(wallStick 스텝) 조금 떨어져도 접촉으로 보고 벽 쪽 속도를 서서히 줄임. 접촉이 끊겼다 붙으며 떨리는 것을 막음
+  const over=!(Math.abs(p.lateral)<=limit&&p.distance<=limit+CONFIG.wallTolerance),gap=limit-Math.abs(p.lateral),stick=car.wallStick||0;car.wallStick=over?CONFIG.wallStick:Math.max(0,stick-1);
+  if(!over&&(gap>(stick?CONFIG.wallStickGap:CONFIG.wallSkin)||(Math.sin(car.motionHeading)*p.nx+Math.cos(car.motionHeading)*p.nz)*car.speed*p.lateral<=0))return {p,hit:false};
   // 진행 위치를 유지한 채 안쪽으로 투영. 고정 시간 단계에서도 벽을 건너갈 수 없음.
-  const sign=Math.sign(p.lateral)||1,edge=limit-CONFIG.wallInset;
-  car.x=p.x+p.nx*sign*edge;car.z=p.z+p.nz*sign*edge;
-  const nx=p.nx*sign,nz=p.nz*sign;
+  const sign=Math.sign(p.lateral)||1,nx=p.nx*sign,nz=p.nz*sign;
   const old=Math.abs(car.speed),vx=Math.sin(car.motionHeading)*car.speed,vz=Math.cos(car.motionHeading)*car.speed;
-  const out=reflectVelocity(vx,vz,nx,nz);
-  const speed=Math.min(CONFIG.wallMaxHitSpeed,Math.hypot(out.vx,out.vz));
-  if(speed>.05)car.motionHeading=Math.atan2(out.vx,out.vz)+(car.speed<0?Math.PI:0);
-  car.speed=Math.sign(car.speed)*Math.min(old,speed);
-  car.heading+=angleDiff(car.motionHeading,car.heading)*CONFIG.wallHeadingBlend;
+  const ok=over?0:gap*CONFIG.wallCloseRate,vn=vx*nx+vz*nz;if(!over)car.wallStick=CONFIG.wallStick;
+  const out=reflectVelocity(vx-nx*Math.min(vn,ok),vz-nz*Math.min(vn,ok),nx,nz),edge=limit-CONFIG.wallInset*out.bounce;
+  if(vn>0){out.vx+=nx*Math.min(vn,ok);out.vz+=nz*Math.min(vn,ok);}
+  if(over){car.x=p.x+p.nx*sign*edge;car.z=p.z+p.nz*sign*edge;}
+  const speed=Math.min(CONFIG.wallMaxHitSpeed,old,Math.hypot(out.vx,out.vz));
+  // 차체가 향한 쪽과 반대로 튕기면 후진 속도로 바꿔, 차체가 갑자기 돌지 않게 함
+  const back=out.vx*Math.sin(car.heading)+out.vz*Math.cos(car.heading)<0?-1:1;
+  if(speed>.05)car.motionHeading=Math.atan2(back*out.vx,back*out.vz);
+  car.speed=back*speed;
+  // 차체는 벽과 나란한 방향으로 서서히 정렬 (정면으로 박혀도 가속하면 벽을 따라 빠져나옴)
+  const along=Math.cos(car.heading-p.heading)<-.3?p.heading+Math.PI:p.heading;
+  car.heading=wrap(car.heading+clamp(angleDiff(along,car.heading)*CONFIG.wallHeadingBlend,-CONFIG.wallMaxTurn,CONFIG.wallMaxTurn)+Math.PI,2*Math.PI)-Math.PI;
+  if(car.driftOn){car.driftOn=false;car.recov=CONFIG.drift.recTime;car.dAlpha=car.dAlphaVel=0;}
   return {p:nearestTrack(track,car.x,car.z,previousS),hit:true,impact:Math.max(0,vx*nx+vz*nz)};
 }
 // 분리축 정리(SAT): 회전하는 둘의 차량 직사각형 접촉 검사
@@ -1234,6 +1245,7 @@ class Race {
       const outside=Math.abs(lat)>roadOffset(this.track.gates[gate-1]);
       const count=gate-this.next+Number(outside);
       this.missed=false;this.lastGateMiss=count>0;
+      this.passTime=this.time-(1-ratio)*(this.stepDt||0);if(gate===k&&this.lap>=CONFIG.lapCount)this.time=this.passTime;
       this.passedGate=gate-1;this.passedAt=this.time;this.passSerial++;this.lapFlash=gate===k;
       if(count){
         const cost=CONFIG.missedGatePenalty*count;
@@ -1251,7 +1263,7 @@ class Race {
   }
   tick(dt,input){
     if(this.mode!=='racing')return;
-    this.time+=dt;this.audioThrottle=!!input.throttle&&!input.brake;const c=this.car,prev=this.nearest;c.braking=Number(input.brake&&c.speed>0);
+    this.time+=dt;this.stepDt=dt;this.audioThrottle=!!input.throttle&&!input.brake;const c=this.car,prev=this.nearest;c.braking=Number(input.brake&&c.speed>0);
     const off=prev.distance>roadOffset(prev),s=longitudinalSpeed(c.speed,input,off,dt,this.spec,this.slip||0);
     const target=Number.isFinite(input.steer)?clamp(input.steer,-1,1):Number(input.left)-Number(input.right),W=CONFIG.steerSwitch,canSwitch=!Number.isFinite(input.steer)&&!input.drift&&!c.driftOn&&!(c.recov>0);
     // 방향 전환: 최근 window초 안에 engage 이상 꺾었던 방향의 반대 키를 누르면 시작, 목표 조향각에 닿으면 끝.
@@ -1287,7 +1299,7 @@ class Race {
       if(c.recov>0){
         // 드리프트 직후: 조향은 바로 받고, 차체를 진행 방향으로 정렬하며 접지력을 서서히 회복
         c.recov=Math.max(0,c.recov-dt);const k=1-c.recov/D.recTime,a=angleDiff(c.heading,c.motionHeading);
-        c.heading=wrap(c.heading-a*(1-Math.exp(-D.align*dt))+Math.PI,2*Math.PI)-Math.PI;
+        c.heading=wrap(c.heading-clamp(a*(1-Math.exp(-D.align*dt)),-.07,.07)+Math.PI,2*Math.PI)-Math.PI;
         const grip=lerp(CONFIG.motionGripLow,CONFIG.motionGripHigh,clamp(speedFactor,0,1))*(off?CONFIG.motionGrassFactor:1)*this.spec.stability*lerp(D.recGrip,1,k);
         c.motionHeading=wrap(c.motionHeading+angleDiff(c.heading,c.motionHeading)*(1-Math.exp(-grip*dt))+Math.PI,2*Math.PI)-Math.PI;
         c.drift=Math.max(0,(c.drift||0)-D.fall*dt);c.slipA=c.recov>0?angleDiff(c.motionHeading,c.heading)*(1-k):0;
@@ -1572,7 +1584,7 @@ class RaceSession extends Race{
     this.suspension.tick(dt,this.car,this.track,this.nearest,this.vehicleId);
     this.contactState=contactSignals(this,this.car,this.suspension,vehicleSpec(this.vehicleId),dt,this.contactState);
     if(this.missed||this.wrongWay&&this.car.speed>8)this.lapInvalid=this.lapInvalid||this.missed;
-    this.trackLap();
+    if(this.mode!=='finished')this.trackLap();
     for(const a of this.rivals){
       const r=a.race;if(r.mode==='finished')this.coast(r,dt,CONFIG.finish.lanes[a.id]??0);if(r.mode!=='racing')continue;
       r.tick(dt,this.driver(a,all));
@@ -1581,7 +1593,7 @@ class RaceSession extends Race{
       if(Math.abs(r.car.speed)<2&&r.offroad)a.stall+=dt;else a.stall=0;
       if(a.missTime>CONFIG.aiRecoverDelay||a.stall>CONFIG.aiRecoverDelay){r.recover();a.missTime=0;a.stall=0;}
     }
-    if(this.mode==='finished')return;
+    if(this.mode==='finished'){this.trackLap();return;}
     // 충돌 해결 후에 지면 및 벽으로 다시 투영. 다음 tick이 연속된 실제 진행도를 처리.
     for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
       const a=all[i],b=all[j];if(a.mode==='finished'||b.mode==='finished')continue;
@@ -1599,7 +1611,7 @@ class RaceSession extends Race{
   // CP 통과 시각 기록 → 섹터 시간, 실시간 델타, 완주 시 기록 비교/저장
   trackLap(){
     if(this.passSerial===this.lastPass)return;this.lastPass=this.passSerial;
-    const k=this.track.checkpointCount,lap=this.passedLap||this.lap,gate=this.passedGate+1,base=(lap-1)*k,t=this.time+this.penalty;this.gateTimes[base+gate]=t;
+    const k=this.track.checkpointCount,lap=this.passedLap||this.lap,gate=this.passedGate+1,base=(lap-1)*k,t=(this.passTime??this.time)+this.penalty;this.gateTimes[base+gate]=t;
     const si=this.sectorGates.indexOf(gate);
     if(si>=0){const start=si===0?this.lapStart:this.gateTimes[base+this.sectorGates[si-1]]??this.lapStart;this.sectorTimes[si]=t-start;this.runBestSectors[si]=Math.min(this.runBestSectors[si],t-start);
       const pb=this.records.get(this.gameMode,this.vehicleId),best=pb?.bestSectors?.[si];this.sectorFlags[si]=this.lapInvalid?'invalid':best===undefined||this.sectorTimes[si]<best-1e-6?'pb':'slow';}
@@ -3426,13 +3438,13 @@ void main(){
  vec3 p,n;float ao=shade.x,kind=floor(shade.y+.05),flex=fract(shade.y+.05)-.05;
  if(card>.5){int i=int(type+.5);vec4 cs=cardSize[i],cu=cellUV[i];vec2 f=face.w>.5?normalize(face.xz):normalize(eye.xz-root.xz);vec3 r=vec3(f.y,0.,-f.x);
   p=r*position.x*cs.x*instanceShape.y;p.y=mix(cs.y,cs.z,position.y);float m=seed*7.>floor(seed*7.)+.5?1.:-1.;
-  uv=vec2(mix(cu.x,cu.z,.5+.5*position.x*m),mix(cu.w,cu.y,position.y));n=normalize(r*position.x*.85+vec3(f.x,0.,f.y)*.62+vec3(0.,.42,0.));kind=3.;flex=p.y*.15;
+  uv=vec2(mix(cu.x,cu.z,.5+.5*position.x*m),mix(cu.w,cu.y,position.y));n=normalize(r*position.x*.85+vec3(f.x,0.,f.y)*.30+vec3(0.,.75,0.));kind=3.;flex=p.y*.15;
  }else{float cr=cos(instanceShape.x),sr=sin(instanceShape.x);vec2 xz=position.xz*instanceShape.y;p=vec3(cr*xz.x-sr*xz.y,position.y,sr*xz.x+cr*xz.y);n=vec3(cr*normal.x-sr*normal.z,normal.y,sr*normal.x+cr*normal.z);uv=uvA;}
  p.x+=instanceShape.w*p.y;float hh=p.y;vec3 w=p*h+root;
  float ph=windTime*1.15+root.x*.05+root.z*.04,sway=hh*hh*h*.0032;w.xz+=vec2(sin(ph),cos(ph*.83))*sway;
  w.y+=sin(windTime*2.3+w.x*.9+w.z*.7)*max(flex,0.)*.035;
  gl_Position=viewProj*vec4(w,1.);vWorld=w;vN=n;
- float low=smoothstep(-.05,.5,hh);vData=vec4(ao*mix(.42,1.,low)*(card>.5?.80:1.),instanceShape.z,kind,type);}
+ float low=smoothstep(-.05,.5,hh);vData=vec4(ao*mix(.42,1.,low)*(card>.5?card:1.),instanceShape.z,kind,type);}
 `;
 const TREE_ALPHA=`
 #ifdef GL_OES_standard_derivatives
@@ -3826,12 +3838,13 @@ class Renderer{
     const hi=level>1,stat=this.shadowMap('smStatic',hi?2048:1024),cars=stat&&this.shadowMap('smCar',hi?2048:1024);if(!cars)return;
     const [r,u,l]=this.lightBasis,D3=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],W0=this.W,V0=this.V;
     gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.colorMask(false,false,false,false);this.depthPass=true;
-    // 정적 맵: 시선 앞쪽으로 치우친 영역, 8 m 격자 단위로 이동
-    const R=hi?72:52,vl=Math.hypot(this.viewDir[0],this.viewDir[2])||1,ahead=R*.60,c=[this.eyeF[0]+this.viewDir[0]/vl*ahead,car.y,this.eyeF[2]+this.viewDir[2]/vl*ahead],G=8;
-    const a=Math.round(D3(c,r)/G)*G,b=Math.round(D3(c,u)/G)*G,z=Math.round(D3(c,l)/G)*G,near=o=>Math.hypot(o.x-c[0],o.z-c[2])<R*1.5+o.r;
-    const trees=this.trees.filter(t=>t.loaded&&near(t)),key=[a,b,z,trees.length,this.quality.treeFraction,this.forestReady?1:0,trees.length?trees[0].x+trees[0].z:0].join();
-    if(key!==stat.key){
-      stat.key=key;this.lightMatrix(stat,a,b,z,R,140);this.W=this.SW;gl.bindFramebuffer(gl.FRAMEBUFFER,stat.fb);gl.viewport(0,0,stat.size,stat.size);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+    // 정적 맵: 시선 앞쪽으로 치우친 영역. 중심에서 slack 넘게 벗어날 때만 lead만큼 앞당겨 다시 그림
+    const R=hi?72:52,vl=Math.hypot(this.viewDir[0],this.viewDir[2])||1,ahead=R*.60,slack=hi?14:10,lead=hi?11:8,c=[this.eyeF[0]+this.viewDir[0]/vl*ahead,car.y,this.eyeF[2]+this.viewDir[2]/vl*ahead];
+    const key=[this.quality.treeFraction,this.forestReady?1:0,this.trees.length,stat.size].join();
+    if(key!==stat.key||Math.abs(D3(c,r)-stat.a)>slack||Math.abs(D3(c,u)-stat.b)>slack){
+      c[0]+=this.viewDir[0]/vl*lead;c[2]+=this.viewDir[2]/vl*lead;
+      const tx=2*R/stat.size,a=Math.round(D3(c,r)/tx)*tx,b=Math.round(D3(c,u)/tx)*tx,z=D3(c,l),near=o=>Math.hypot(o.x-c[0],o.z-c[2])<R*1.5+o.r,trees=this.trees.filter(t=>t.loaded&&near(t));
+      stat.key=key;stat.a=a;stat.b=b;this.staticShadowBuilds=(this.staticShadowBuilds||0)+1;this.lightMatrix(stat,a,b,z,R,140);this.W=this.SW;gl.bindFramebuffer(gl.FRAMEBUFFER,stat.fb);gl.viewport(0,0,stat.size,stat.size);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
       gl.useProgram(this.depthWorld);gl.uniformMatrix4fv(this.SW.viewProj,false,stat.vp);
       for(const w of this.world)if(near(w))this.drawWorld(w.mesh);for(const g of this.gates)if(near(g))this.drawWorld(g.mesh[0]);
       if(this.ext){gl.uniformMatrix4fv(this.SW.model,false,this.identity);gl.uniform1f(this.SW.useInstance,1);
@@ -3970,12 +3983,12 @@ class Renderer{
   }
   drawForest(car){
     if(!this.forestReady)return;
-    const gl=this.gl,P=this.forestP,q=this.quality,L=q.nearDistance,M=q.midDistance,Z=q.treeDistance,band=Math.max(5,M*.12),order=this.forestOrder;
+    const gl=this.gl,P=this.forestP,q=this.quality,L=q.nearDistance,M=q.midDistance,Z=q.treeDistance,band=Math.max(5,M*.12),far=Math.max(12,M*.30),M0=M-far*.35,M1=M0+far,order=this.forestOrder; // 판 교차 구간은 넓게 잡아 전환이 눈에 띄지 않게 함
     this.forestUniforms(P,this.vp);this.hazeUniforms(P);this.lightUniforms(P,0);gl.uniform4f(P.face,0,0,0,0);
     order.length=0;for(const c of this.trees)if(this.visible(c,Z,car)){c.dist=Math.hypot(c.x-this.eyeF[0],c.z-this.eyeF[2]);order.push(c);}order.sort((a,b)=>a.dist-b.dist); // 가까운 숲부터 그려 가려진 픽셀을 건너뜀
     const lod=(k,a,b,c,d)=>{gl.uniform4f(P.range,a,b,c,d);for(const o of order){if(o.dist-o.r>d||o.dist+o.r<a)continue;for(let type=0;type<TREE_TYPES;type++)if(o.count[type])this.drawForestMesh(P,this.forestMeshes[type][k],o,o.first[type],o.count[type]);}};
-    gl.uniform1f(P.card,0);if(L>0)lod(0,-2,-1,L,L+band);lod(1,L>0?L:-2,L>0?L+band:-1,M,M+band);
-    gl.uniform1f(P.card,1);gl.uniform4f(P.range,M,M+band,Z-40,Z);for(const o of order)if(o.dist+o.r>M)this.drawForestMesh(P,this.forestCard,o,0,o.total);
+    gl.uniform1f(P.card,0);if(L>0)lod(0,-2,-1,L,L+band);lod(1,L>0?L:-2,L>0?L+band:-1,M0,M1);
+    gl.uniform1f(P.card,this.smParam[0]>.5?1:.8);gl.uniform4f(P.range,M0,M1,Z-40,Z);for(const o of order)if(o.dist+o.r>M0)this.drawForestMesh(P,this.forestCard,o,0,o.total);
     this.worldUniforms(this.vp);
   }
   drawForestDepth(trees,vp,hi){
@@ -4244,6 +4257,11 @@ function setupInput(race,ui={}){
     keys.clear();held.clear();sync();
     for(const b of document.querySelectorAll('[data-control].held'))b.classList.remove('held');
   }
+  // 주행 중에는 제한 시간 안에 두 번 눌러야 재시작 (키보드 R, 재시작 버튼 공용)
+  const restart=msg=>{const now=performance.now();
+    if(race.mode==='racing'&&!(now-restartAt<CONFIG.restartConfirm*1000)){restartAt=now;race.notice=msg;race.noticeUntil=race.time+CONFIG.restartConfirm;}
+    else{restartAt=-Infinity;race.reset();clear();}};
+  const marks=()=>{const on=new Set(held.values());for(const b of document.querySelectorAll('[data-control]'))b.classList.toggle('held',on.has(b.dataset.control));};
   const panelOpen=()=>ui.showroom?.open||!$('name-panel').hidden||!$('audio-panel').hidden||!$('track-panel').hidden||!$('gfx-panel').hidden||!$('credits-panel').hidden;
   window.addEventListener('keydown',e=>{
     const el=e.target,tag=el&&el.tagName,control=tag==='SELECT'||tag==='INPUT'&&el.type!=='text';
@@ -4265,9 +4283,7 @@ function setupInput(race,ui={}){
 
     if(e.code==='KeyR'){
       // 주행 중에는 두 번 눌러야 재시작
-      const now=performance.now();
-      if(race.mode==='racing'&&!(now-restartAt<CONFIG.restartConfirm*1000)){restartAt=now;race.notice='R을 한 번 더 누르면 재시작';race.noticeUntil=race.time+CONFIG.restartConfirm;}
-      else{restartAt=-Infinity;race.reset();clear();}
+      restart('R을 한 번 더 누르면 재시작');
     }
     if(e.code==='KeyP'||e.code==='Escape')race.togglePause();
     if(e.code==='F2')race.debug=!race.debug;
@@ -4279,12 +4295,15 @@ function setupInput(race,ui={}){
   for(const b of document.querySelectorAll('[data-control]')){
     b.addEventListener('pointerdown',e=>{if(panelOpen())return;e.preventDefault();b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.control);turnKey(b.dataset.control);sync();
       if(b.dataset.control==='throttle')race.start();b.classList.add('held');});
-    for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{
-      held.delete(e.pointerId);sync();if(![...held.values()].includes(b.dataset.control))b.classList.remove('held');
+    b.addEventListener('pointermove',e=>{
+      const now=held.get(e.pointerId);if(!now)return;
+      for(const o of b.parentElement.querySelectorAll('[data-control]')){const r=o.getBoundingClientRect(),to=o.dataset.control;
+        if(to!==now&&e.clientX>=r.left&&e.clientX<=r.right){held.set(e.pointerId,to);turnKey(to);sync();marks();break;}}
     });
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{held.delete(e.pointerId);sync();marks();});
   }
   $('pause').addEventListener('click',()=>race.togglePause());
-  $('reset').addEventListener('click',()=>{race.reset();clear();});
+  $('reset').addEventListener('click',()=>restart('재시작을 한 번 더 누르세요'));
   $('recover').addEventListener('click',()=>race.recover());
   return input;
 }
@@ -5501,7 +5520,7 @@ function updateLapHUD(race,renderer){
     race.reset();renderer.fx.reset();renderer.cine.reset();showroom.show();
   });
   window.addEventListener('keydown',e=>{if(showroom.open||!$('name-panel').hidden)return;if((e.code==='Enter'||e.code==='NumpadEnter')&&(race.mode==='ready'||race.mode==='finished')&&$('audio-panel').hidden&&$('track-panel').hidden&&$('gfx-panel').hidden&&$('credits-panel').hidden){e.preventDefault();if(finishKey(race))return;if(race.mode==='finished')race.reset();showroom.show();}});
-  $('reset').addEventListener('click',()=>{renderer.fx.reset();renderer.cine.reset();});
+  $('reset').addEventListener('click',()=>{if(race.mode!=='ready')return;renderer.fx.reset();renderer.cine.reset();});
   let last=performance.now(),lastHud=-Infinity,lastMap=-Infinity,lastGraph=-Infinity,lastMode='',lost=false,lastSerial=race.startSerial;
   function step(dt){if(race.mode==='finished'&&!showroom.open){snapshots.before(race);race.cooldown(dt);snapshots.after(race,dt);return;}if(race.mode!=='racing'&&race.mode!=='countdown')return;snapshots.before(race);race.tick(dt,input);snapshots.after(race,dt);}
   // QA·스크린샷 자동화를 위한 읽기 전용 성격의 디버그 훅 (게임 진행에는 사용하지 않음)
