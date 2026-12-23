@@ -27,6 +27,8 @@ Each recording was trimmed, downmixed (gear uses left channel), filtered, resamp
 |VORTEX/FALCON/APEX/TITAN_up, _down, _backfire; APEX/TITAN_bov|Ardennes24 GT3 Engine Sound Pack (procedural, RawCommit DSP)|this project|MIT (above)|0.16-0.57 each|
 |heli|[Helicopter Loop.flac](https://freesound.org/people/qubodup/sounds/187678/)|qubodup|CC0 1.0|0 + 5.78|
 
+배경음악 2곡(menu, race)은 이 프로젝트에서 직접 합성했으며 외부 음원과 샘플을 쓰지 않았습니다.
+
 Crowd Cheering - Ambience.wav © [GregorQuendel](https://www.gregorquendel.com), modified under CC BY 4.0.
 
 ## MIT License (Engine Sound Synth)
